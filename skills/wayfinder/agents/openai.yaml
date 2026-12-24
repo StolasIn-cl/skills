@@ -1,0 +1,5 @@
+interface:
+  display_name: "Wayfinder"
+  short_description: "把大型工作拆成決策票，逐張談定後交接成實作票"
+policy:
+  allow_implicit_invocation: false

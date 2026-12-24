@@ -1,0 +1,4 @@
+interface:
+  display_name: "GitHub Issue Tracker"
+  short_description: "在目前的 repo 開票、review、追蹤執行與驗收"
+  default_prompt: "使用 $github-issue-tracker 在目前的 repo 開一張票。"

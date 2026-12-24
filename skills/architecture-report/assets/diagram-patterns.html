@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SVG 圖型目錄</title>
+  <style>
+    :root{
+      --bg:#f7f1e7;--paper:#fffdf8;--paper-2:#fff8ee;--ink:#2c2219;--muted:#6e5b47;--line:#dccbb6;
+      --accent:#136f63;--accent-soft:#e3f1ed;--focus:#c48335;--code-bg:#1f2b29;
+      --fact:#2d6a4f;--fact-soft:#e7f3ea;--measured:#315c8a;--measured-soft:#e8eff7;
+      --infer:#8a6116;--infer-soft:#f8eed8;--proposal:#6a4a8c;--proposal-soft:#efe8f6;
+      --illus:#6e5b47;--illus-soft:#f1e9dc;--warn:#8f4d2d;--warn-soft:#f9eadf;
+      --shadow:0 18px 44px rgba(72,52,30,.10);--shadow-sm:0 10px 28px rgba(72,52,30,.06);--radius:20px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:18px}
+    body{margin:0;color:var(--ink);background:radial-gradient(circle at 85% 4%,rgba(19,111,99,.09),transparent 28rem),var(--bg);font:16.5px/1.8 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    a{color:var(--accent);text-underline-offset:4px}
+    a:focus-visible,summary:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+    .skip{position:absolute;left:12px;top:-60px}.skip:focus{top:12px;z-index:10;background:#fff;padding:6px 10px}
+    code{padding:.12rem .34rem;border-radius:6px;background:#f1e9dc;font:.9em "Cascadia Code",Consolas,monospace;overflow-wrap:anywhere}
+    pre{margin:18px 0;padding:20px 22px;overflow:auto;border:1px solid #3a4a48;border-radius:12px;background:var(--code-bg);color:#eaf5f1;font:.86rem/1.6 "Cascadia Code",Consolas,monospace}
+    pre code{padding:0;background:none;color:inherit;white-space:pre}
+    .sample-tag{display:block;margin-bottom:10px;color:#a9d2c6;font:12px/1.5 Inter,"Microsoft JhengHei",sans-serif;letter-spacing:1px}
+
+    /* 側欄 */
+    .layout{display:grid;grid-template-columns:292px minmax(0,1fr);min-height:100vh}
+    .sidebar{position:sticky;top:0;height:100vh;padding:28px 22px;overflow-y:auto;border-right:1px solid var(--line);background:rgba(255,253,248,.88);backdrop-filter:blur(14px)}
+    .brand{margin-bottom:20px;padding:0 10px 18px;border-bottom:1px solid var(--line)}
+    .eyebrow{color:var(--accent);font-size:.74rem;font-weight:800;letter-spacing:.16em}
+    .brand strong{display:block;margin:.45rem 0 .2rem;font-size:1.08rem;line-height:1.4}
+    .brand p{margin:0;color:var(--muted);font-size:.82rem;line-height:1.6}
+    nav a{display:flex;gap:10px;align-items:baseline;margin:4px 0;padding:8px 11px;border-radius:10px;color:var(--muted);text-decoration:none;font-size:.88rem;line-height:1.5;transition:.16s ease}
+    nav a:hover,nav a.active{color:var(--accent);background:var(--accent-soft)}
+    nav .num{flex:none;width:1.4rem;color:#9b856d;font:.75rem/1.7 "Cascadia Code",monospace}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+    .controls button{padding:7px 11px;border:1px solid var(--line);border-radius:9px;color:var(--accent);background:var(--paper);font:inherit;font-size:.8rem;cursor:pointer}
+    .sidebar-meta{padding:13px;border:1px solid var(--line);border-radius:12px;color:var(--muted);background:#fffaf1;font-size:.78rem;line-height:1.7}
+    .content{min-width:0;width:min(1180px,100%);margin:0 auto;padding:42px 48px 90px}
+
+    /* 頁首卡片與 30 秒摘要 */
+    .hero{position:relative;padding:clamp(28px,5vw,54px);overflow:hidden;border:1px solid var(--line);border-radius:28px;background:var(--paper);box-shadow:var(--shadow)}
+    .hero::after{content:"";position:absolute;z-index:0;right:-80px;bottom:-100px;width:310px;height:310px;border-radius:50%;pointer-events:none;background:linear-gradient(135deg,rgba(19,111,99,.14),rgba(143,77,45,.06))}
+    .hero>*{position:relative;z-index:1}
+    .hero h1{max-width:900px;margin:.55rem 0 1rem;font-size:clamp(1.9rem,3.8vw,3rem);line-height:1.18;letter-spacing:-.03em}
+    .lead{max-width:800px;margin:0;color:var(--muted);font-size:1.05rem}
+    .status-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+    .chip{display:inline-flex;align-items:center;padding:6px 11px;border:1px solid currentColor;border-radius:999px;color:var(--measured);background:var(--measured-soft);font-size:.78rem;font-weight:750;line-height:1.5}
+    .chip.decide{color:var(--warn);background:var(--warn-soft)}
+    .chip.clear{color:var(--fact);background:var(--fact-soft)}
+    .tldr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+    .panel{min-width:0;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--paper-2)}
+    .panel h3{margin:0 0 6px;font-size:1rem}
+    .panel p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.75}
+    .jump{margin:18px 0 0;color:var(--muted);font-size:.86rem}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}
+    .stat{padding:18px;border:1px solid var(--line);border-radius:16px;background:rgba(255,253,248,.94)}
+    .stat strong{display:block;color:var(--accent);font-size:1.55rem;line-height:1.15}
+    .stat span{display:block;margin-top:7px;color:var(--muted);font-size:.77rem;line-height:1.55}
+
+    /* 章節卡片 */
+    .chapter{margin-top:30px;padding:30px 32px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:var(--shadow-sm);scroll-margin-top:16px;overflow-wrap:anywhere}
+    .chapter-head{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:start;margin-bottom:8px}
+    .chapter-num{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:#fff;background:var(--accent);font:700 .85rem "Cascadia Code",monospace}
+    .chapter h2{margin:2px 0 10px;font-size:1.55rem;line-height:1.35;letter-spacing:-.02em}
+    .answer{margin:0;padding:12px 16px;border-left:4px solid var(--accent);border-radius:0 12px 12px 0;background:var(--accent-soft);font-size:1.02rem;font-weight:650}
+    .chapter h3{margin:28px 0 8px;font-size:1.15rem;line-height:1.45}
+    .chapter p{max-width:900px;margin:12px 0}
+    .chapter li{margin:6px 0}
+
+    /* 證據標籤 */
+    .tag{display:inline-block;padding:0 8px;border:1px solid currentColor;border-radius:999px;font-size:.72rem;font-weight:750;line-height:1.8;vertical-align:1px;white-space:nowrap}
+    .tag.fact{color:var(--fact);background:var(--fact-soft)}
+    .tag.measured{color:var(--measured);background:var(--measured-soft)}
+    .tag.infer{color:var(--infer);background:var(--infer-soft)}
+    .tag.proposal{color:var(--proposal);background:var(--proposal-soft)}
+    .tag.illus{color:var(--illus);background:var(--illus-soft)}
+
+    /* 圖 */
+    .figure{margin:20px 0;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:var(--paper-2)}
+    .figure-kicker{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:14px;color:var(--muted);font-size:.84rem;font-weight:650}
+    .fig-no{color:var(--accent);font-weight:800}
+    .figure figcaption{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem;line-height:1.75}
+    .figure figcaption strong{color:var(--ink)}
+    .fig-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;color:var(--muted);font-size:.8rem}
+    .fig-legend span{display:inline-flex;align-items:center;gap:6px}
+    .fig-legend i{display:inline-block;width:22px;height:12px;border-radius:3px}
+    .fig-legend .k-em{background:var(--accent-soft);border:2px solid var(--accent)}
+    .fig-legend .k-new{background:var(--proposal-soft);border:2px solid var(--proposal)}
+    .fig-legend .k-ext{background:#f3ece1;border:1.5px dashed #a8977f}
+    .fig-legend .k-warn{background:var(--warn-soft);border:2px solid var(--warn)}
+    .fig-legend .k-band{background:rgba(19,111,99,.10);border:1.5px dashed rgba(19,111,99,.45)}
+    .fig-legend .k-dash{height:0;border-top:2px dashed #8a7a66;border-radius:0}
+    .before-after{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);gap:12px;align-items:stretch}
+    .state{min-width:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+    .state.after{border:2px solid var(--accent);background:#f2f8f5}
+    .state small{display:block;color:var(--muted);font-size:.74rem;letter-spacing:.08em}
+    .state strong{display:block;margin:4px 0;font-size:1.05rem}
+    .state p{margin:4px 0 0;color:var(--muted);font-size:.88rem;line-height:1.7}
+    .change-arrow{display:grid;place-items:center;color:var(--accent);font-size:28px}
+    .bars{display:grid;gap:10px}
+    .bar-row{display:grid;grid-template-columns:120px minmax(0,1fr) 96px;gap:12px;align-items:center;font-size:.88rem}
+    .bar-track{height:22px;border-radius:6px;background:var(--illus-soft)}
+    .bar{display:block;width:var(--v);height:100%;border-radius:6px;background:#9fc3b8}
+    .bar.highlight{background:var(--accent)}
+    .bar-value{font-variant-numeric:tabular-nums;font-weight:650;text-align:right}
+    .timeline{margin:0;padding:0 0 0 26px;list-style:none;border-left:2px solid #cdbba3}
+    .timeline li{position:relative;margin:0 0 16px}
+    .timeline li::before{content:"";position:absolute;left:-33px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+    .timeline time{display:block;color:var(--muted);font-size:.8rem}
+    .timeline strong{display:block}
+    .timeline p{margin:2px 0 0;color:var(--muted);font-size:.88rem}
+
+    /* SVG 圖：所有顏色走 class，不寫 inline 顏色 */
+    .svg-scroll{overflow-x:auto}
+    .svg-scroll svg{display:block;width:100%;min-width:820px;height:auto}
+    .fig text{font-family:Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;fill:var(--ink)}
+    .fig .t{font-size:16px;font-weight:650}
+    .fig .t-sub{font-size:14px;fill:var(--muted)}
+    .fig .t-edge{font-size:14px;fill:#3f3226;paint-order:stroke;stroke:var(--paper-2);stroke-width:5px;stroke-linejoin:round}
+    .fig .t-region{font-size:12px;fill:#7a6232;letter-spacing:1px}
+    .fig .t-band{font-size:13px;font-weight:750;fill:var(--accent);letter-spacing:1px}
+    .fig .n{fill:#fffaf2;stroke:#b9a58a;stroke-width:1.5}
+    .fig .n-em{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.5}
+    .fig .n-new{fill:var(--proposal-soft);stroke:var(--proposal);stroke-width:2}
+    .fig .n-ext{fill:#f3ece1;stroke:#a8977f;stroke-width:1.5;stroke-dasharray:6 4}
+    .fig .n-warn{fill:var(--warn-soft);stroke:var(--warn);stroke-width:2}
+    .fig .region{fill:none;stroke:#b59a68;stroke-width:1.5;stroke-dasharray:8 5}
+    .fig .band{fill:rgba(19,111,99,.08);stroke:rgba(19,111,99,.40);stroke-width:1.5;stroke-dasharray:6 4}
+    .fig .dot{fill:var(--ink)}
+    .fig .lifeline{stroke:#cdbba3;stroke-width:1.5;stroke-dasharray:4 5}
+    .fig .e{fill:none;stroke:#8a7a66;stroke-width:2;marker-end:url(#arrow)}
+    .fig .e-em{stroke:var(--accent);stroke-width:3;marker-end:url(#arrow-em)}
+    .fig .e-dash{stroke-dasharray:7 5}
+    .fig .e-warn{stroke:var(--warn);marker-end:url(#arrow-warn)}
+
+    /* Callout、表格、收合清單 */
+    .callout{margin:18px 0;padding:15px 18px;border-left:4px solid var(--fact);border-radius:0 12px 12px 0;background:var(--fact-soft)}
+    .callout b{display:block;margin-bottom:2px;font-size:.8rem;letter-spacing:.06em}
+    .callout p{margin:0;color:var(--muted);font-size:.9rem}
+    .callout.measured{border-color:var(--measured);background:var(--measured-soft)}
+    .callout.infer{border-color:var(--infer);background:var(--infer-soft)}
+    .callout.proposal{border-color:var(--proposal);background:var(--proposal-soft)}
+    .callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+    .table-scroll{margin:18px 0;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+    table{width:100%;border-collapse:collapse;font-size:.86rem;line-height:1.7}
+    th,td{padding:12px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;min-width:110px}
+    th{color:var(--accent);background:#f6efe5;font-size:.76rem;letter-spacing:.04em}
+    tbody tr:last-child td{border-bottom:0}
+    .items{display:grid;gap:12px;margin:18px 0}
+    details.item{border:1px solid var(--line);border-radius:15px;background:var(--paper);overflow:hidden;scroll-margin-top:16px}
+    details.item[open]{box-shadow:0 10px 24px rgba(72,52,30,.06)}
+    details.item>summary{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 18px;cursor:pointer;list-style:none}
+    details.item>summary::-webkit-details-marker{display:none}
+    .item-num{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:#fff;background:var(--accent);font:700 .8rem "Cascadia Code",monospace}
+    details.item.risk .item-num{background:var(--warn)}
+    .item-title strong{display:block;line-height:1.5}
+    .item-title span{display:block;color:var(--muted);font-size:.82rem;line-height:1.6}
+    .badge{padding:4px 10px;border:1px solid currentColor;border-radius:999px;font-size:.72rem;font-weight:750;white-space:nowrap}
+    .badge.decision{color:var(--measured);background:var(--measured-soft)}
+    .badge.risk{color:var(--warn);background:var(--warn-soft)}
+    .item-body{padding:4px 20px 18px 78px;border-top:1px dashed var(--line)}
+    .kv{display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px 14px;margin:14px 0 0}
+    .kv dt{color:var(--accent);font-size:.78rem;font-weight:800;line-height:2}
+    details.item.risk .kv dt{color:var(--warn)}
+    .kv dd{margin:0;color:var(--muted);font-size:.9rem;line-height:1.75}
+    details.more{margin:16px 0;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+    details.more>summary{padding:12px 16px;color:var(--accent);font-size:.9rem;font-weight:700;cursor:pointer}
+    details.more[open]>summary{border-bottom:1px solid var(--line)}
+    .more-body{padding:2px 18px 14px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+    .glossary{display:grid;grid-template-columns:minmax(120px,240px) minmax(0,1fr);gap:8px 18px;margin:0}
+    .glossary dt{font-weight:700}.glossary dd{margin:0;color:var(--muted)}
+    .footer{margin-top:40px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
+    .footer h2{margin:0 0 8px;color:var(--ink);font-size:1.05rem}
+    .footer ul{padding-left:20px}
+
+    @media (max-width:1180px){
+      .layout{grid-template-columns:minmax(0,1fr)}
+      .sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+      .brand p,.sidebar-meta{display:none}
+      .sidebar nav{display:flex;gap:5px;overflow-x:auto}
+      .sidebar nav a{flex:none}
+      .content{padding:28px 22px 70px}
+      .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media (max-width:720px){
+      .tldr,.stats,.grid-3,.before-after{grid-template-columns:1fr}
+      .chapter{padding:22px 16px}
+      .chapter-head{grid-template-columns:1fr;gap:8px}
+      .chapter h2{font-size:1.3rem}
+      .change-arrow{transform:rotate(90deg)}
+      .bar-row{grid-template-columns:84px minmax(0,1fr) 72px;gap:8px;font-size:.82rem}
+      details.item>summary{grid-template-columns:40px minmax(0,1fr);padding:12px 14px}
+      details.item>summary .badge{display:none}
+      .item-body{padding:2px 14px 16px}
+      .kv,.glossary{grid-template-columns:1fr}
+      .figure{padding:14px}
+      .svg-scroll::after{content:"← 圖可左右滑動 →";display:block;padding-top:6px;color:var(--muted);font-size:12px;text-align:center}
+      pre{padding:16px;font-size:.8rem}
+    }
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+<!-- 全頁共用的箭頭 marker；所有 SVG 圖用 class 引用，不要刪除 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7a66"/></marker>
+  <marker id="arrow-em" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#136f63"/></marker>
+  <marker id="arrow-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8f4d2d"/></marker>
+</defs></svg>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="eyebrow">圖型目錄</div>
+      <strong>SVG 起手式</strong>
+      <p>每種圖回答一個讀者問題。複製 &lt;svg&gt; 後換掉題材、物件、標籤與關係，不只換標題。</p>
+    </div>
+    <nav aria-label="圖型">
+      <a href="#p1"><span class="num">P1</span>分層架構</a>
+      <a href="#p2"><span class="num">P2</span>時序＋重點框</a>
+      <a href="#p3"><span class="num">P3</span>流程判斷</a>
+      <a href="#p4"><span class="num">P4</span>雙列對照</a>
+      <a href="#p5"><span class="num">P5</span>多來源匯流</a>
+      <a href="#p6"><span class="num">P6</span>雙軌時間軸</a>
+      <a href="#p7"><span class="num">P7</span>依序鏈</a>
+      <a href="#p8"><span class="num">P8</span>隔離邊界</a>
+      <a href="#p9"><span class="num">P9</span>狀態轉移</a>
+      <a href="#p10"><span class="num">P10</span>資料結構前後</a>
+      <a href="#p11"><span class="num">P11</span>資源生命週期</a>
+      <a href="#p12"><span class="num">P12</span>失敗恢復</a>
+    </nav>
+  </aside>
+
+  <main id="main" class="content">
+    <header class="hero" id="summary">
+      <div class="eyebrow">架構導讀 · 圖型目錄</div>
+      <h1>12 種 SVG 起手式</h1>
+      <p class="lead">每節的 &lt;svg&gt; 都已實際渲染截圖檢查，沒有重疊與裁切。座標可以照用；物件數量變了就重新排位置，並重新截圖確認。</p>
+    </header>
+
+    <!-- P1 -->
+    <section class="chapter" id="p1">
+      <div class="chapter-head"><span class="chapter-num">P1</span><div><h2>分層架構：誰呼叫誰？範圍在哪？</h2><p class="answer">元件章的主圖：呼叫方向、本次範圍、哪些是新增或外部元件。</p></div></div>
+      <dl class="kv"><dt>何時用</dt><dd>說明元件分工與呼叫方向；標出修改範圍、提案新增、本模組之外的系統。</dd><dt>不要用</dt><dd>要說明「先後順序」時改用 P2；物件超過 8 個時依層拆成多張（例如 Dart 側一張、C++ 側一張）。</dd><dt>改寫要點</dt><dd>方塊主標用白話名稱、副標放程式名；箭頭標籤寫「傳什麼」而不是「呼叫」；<code>region</code> 圈出範圍。</dd></dl>
+      <figure class="figure fig">
+        <div class="figure-kicker"><span class="fig-no">P1</span>這張圖回答：{{誰呼叫誰？本次範圍在哪？}} <span class="tag fact">已確認</span></div>
+        <div class="svg-scroll" tabindex="0">
+          <svg viewBox="0 0 960 340" role="img" aria-label="{{一句話描述這張架構圖}}">
+            <rect class="region" x="240" y="24" width="550" height="296" rx="14"/>
+            <text class="t-region" x="256" y="46">{{範圍名稱，例：本次修改範圍}}</text>
+            <rect class="n" x="24" y="140" width="160" height="72" rx="10"/>
+            <text class="t" x="104" y="172" text-anchor="middle">{{呼叫端}}</text>
+            <text class="t-sub" x="104" y="194" text-anchor="middle">{{誰發起}}</text>
+            <rect class="n-em" x="270" y="140" width="180" height="72" rx="10"/>
+            <text class="t" x="360" y="172" text-anchor="middle">{{重點元件}}</text>
+            <text class="t-sub" x="360" y="194" text-anchor="middle">{{一句責任}}</text>
+            <rect class="n" x="590" y="56" width="180" height="72" rx="10"/>
+            <text class="t" x="680" y="88" text-anchor="middle">{{既有元件}}</text>
+            <text class="t-sub" x="680" y="110" text-anchor="middle">{{一句責任}}</text>
+            <rect class="n-new" x="590" y="224" width="180" height="72" rx="10"/>
+            <text class="t" x="680" y="256" text-anchor="middle">{{新增元件}}</text>
+            <text class="t-sub" x="680" y="278" text-anchor="middle">{{一句責任}}</text>
+            <rect class="n-ext" x="820" y="140" width="124" height="72" rx="10"/>
+            <text class="t" x="882" y="172" text-anchor="middle">{{外部系統}}</text>
+            <text class="t-sub" x="882" y="194" text-anchor="middle">{{不歸我們管}}</text>
+            <path class="e e-em" d="M184,176 H266"/>
+            <text class="t-edge" x="225" y="166" text-anchor="middle">{{呼叫}}</text>
+            <path class="e" d="M450,158 L586,96"/>
+            <text class="t-edge" x="518" y="118" text-anchor="middle">{{傳什麼}}</text>
+            <path class="e e-dash" d="M450,194 L586,256"/>
+            <text class="t-edge" x="518" y="240" text-anchor="middle">{{提案呼叫}}</text>
+            <path class="e" d="M770,92 H882 V136"/>
+            <text class="t-edge" x="826" y="84" text-anchor="middle">{{外部呼叫}}</text>
+          </svg>
+        </div>
+        <div class="fig-legend"><span><i class="k-em"></i>本報告重點</span><span><i class="k-new"></i>提案新增</span><span><i class="k-ext"></i>外部系統</span><span><i class="k-dash"></i>提案中的呼叫</span></div>
+        <figcaption><strong>{{看哪裡}}</strong>：{{得到什麼結論}}</figcaption>
+      </figure>
+    </section>
+
+    <!-- P2 -->
+    <section class="chapter" id="p2">
+      <div class="chapter-head"><span class="chapter-num">P2</span><div><h2>時序＋重點框：一次操作依序經過誰？</h2><p class="answer">主流程章的主圖：角色、呼叫先後、回傳，並用底色框標出讀者最該看的那幾步。</p></div></div>
+      <dl class="kv"><dt>何時用</dt><dd>說明一次操作的完整路徑；步驟編號讓內文可以寫「第 7 步」。</dd><dt>不要用</dt><dd>只有兩個角色來回時，用一句話或 P7 即可；分支判斷用 P3。</dd><dt>改寫要點</dt><dd>角色多時每條生命線間隔 160（6 個角色剛好放滿 960）；<code>band</code> 必須畫在生命線與方塊之前；自我呼叫用 <code>H+50 V+32 H-46</code> 的小回圈。</dd></dl>
+      <figure class="figure fig">
+        <div class="figure-kicker"><span class="fig-no">P2</span>這張圖回答：{{一次操作依序經過哪些元件？}} <span class="tag fact">已確認</span></div>
+        <div class="svg-scroll" tabindex="0">
+          <svg viewBox="0 0 960 400" role="img" aria-label="{{一句話描述這張時序圖}}">
+            <rect class="band" x="300" y="222" width="640" height="110" rx="12"/>
+            <text class="t-band" x="316" y="244">{{關鍵：這段是重點}}</text>
+            <rect class="n" x="60" y="20" width="200" height="56" rx="10"/>
+            <text class="t" x="160" y="54" text-anchor="middle">{{角色 1}}</text>
+            <rect class="n-em" x="380" y="20" width="200" height="56" rx="10"/>
+            <text class="t" x="480" y="54" text-anchor="middle">{{角色 2}}</text>
+            <rect class="n-ext" x="700" y="20" width="200" height="56" rx="10"/>
+            <text class="t" x="800" y="54" text-anchor="middle">{{角色 3}}</text>
+            <line class="lifeline" x1="160" y1="76" x2="160" y2="384"/>
+            <line class="lifeline" x1="480" y1="76" x2="480" y2="384"/>
+            <line class="lifeline" x1="800" y1="76" x2="800" y2="384"/>
+            <path class="e e-em" d="M160,120 H476"/>
+            <text class="t-edge" x="320" y="110" text-anchor="middle">1. {{動作}}</text>
+            <path class="e" d="M480,148 H530 V180 H484"/>
+            <text class="t-edge" x="538" y="168">2. {{自己先做的檢查}}</text>
+            <path class="e" d="M480,276 H796"/>
+            <text class="t-edge" x="640" y="266" text-anchor="middle">3. {{查詢}}</text>
+            <path class="e e-dash" d="M800,316 H484"/>
+            <text class="t-edge" x="640" y="306" text-anchor="middle">4. {{回傳結果}}</text>
+            <path class="e e-dash" d="M480,360 H164"/>
+            <text class="t-edge" x="320" y="350" text-anchor="middle">5. {{顯示}}</text>
+          </svg>
+        </div>
+        <div class="fig-legend"><span><i class="k-band"></i>關鍵步驟</span><span><i class="k-dash"></i>回傳</span></div>
+        <figcaption><strong>{{看底色框裡的第 3–4 步}}</strong>：{{得到什麼結論}}</figcaption>
+      </figure>
+    </section>
+
+    <!-- P3 -->
+    <section class="chapter" id="p3">
+      <div class="chapter-head"><span class="chapter-num">P3</span><div><h2>流程判斷：什麼條件走哪條路？</h2><p class="answer">把「結果有幾種、各在什麼條件下發生」畫成菱形分支。</p></div></div>
+      <dl class="kv"><dt>何時用</dt><dd>讀回後的成功／回滾／需要恢復；驗證失敗時的重試；權限或格式檢查。</dd><dt>不要用</dt><dd>分支超過 4 個時改用表格；要說明「狀態會停留並來回切換」時用 P9。</dd><dt>改寫要點</dt><dd>失敗路徑用 <code>n-warn</code> 與 <code>e-warn</code>；「是／否」標在箭頭轉彎前；連續兩個判斷時第二個菱形放在第一個的「否」方向。</dd></dl>
+      <figure class="figure fig">
+        <div class="figure-kicker"><span class="fig-no">P3</span>這張圖回答：{{什麼條件下會失敗？失敗後怎麼辦？}} <span class="tag fact">已確認</span></div>
+        <div class="svg-scroll" tabindex="0">
+          <svg viewBox="0 0 960 300" role="img" aria-label="{{一句話描述這張流程圖}}">
+            <rect class="n" x="24" y="110" width="150" height="60" rx="30"/>
+            <text class="t" x="99" y="146" text-anchor="middle">{{起點}}</text>
+            <rect class="n" x="220" y="110" width="170" height="60" rx="10"/>
+            <text class="t" x="305" y="146" text-anchor="middle">{{動作}}</text>
+            <polygon class="n" points="520,84 600,140 520,196 440,140"/>
+            <text class="t" x="520" y="146" text-anchor="middle">{{判斷？}}</text>
+            <rect class="n-em" x="660" y="40" width="180" height="60" rx="10"/>
+            <text class="t" x="750" y="76" text-anchor="middle">{{成功結果}}</text>
+            <rect class="n-warn" x="660" y="200" width="180" height="60" rx="10"/>
+            <text class="t" x="750" y="236" text-anchor="middle">{{失敗處理}}</text>
+            <path class="e" d="M174,140 H216"/>
+            <path class="e" d="M390,140 H436"/>
+            <path class="e e-em" d="M600,140 H628 V70 H656"/>
+            <text class="t-edge" x="636" y="110">是</text>
+            <path class="e e-warn" d="M520,196 V230 H656"/>
+            <text class="t-edge" x="588" y="222" text-anchor="middle">否</text>
+            <path class="e e-dash" d="M750,260 V284 H305 V174"/>
+            <text class="t-edge" x="528" y="278" text-anchor="middle">{{重試}}</text>
+          </svg>
+        </div>
+        <div class="fig-legend"><span><i class="k-warn"></i>失敗路徑</span><span><i class="k-dash"></i>重試</span></div>
+        <figcaption><strong>{{看哪個分支}}</strong>：{{得到什麼結論}}</figcaption>
+      </figure>
+    </section>
+
+    <!-- P4 -->
+    <section class="chapter" id="p4">
+      <div class="chapter-head"><span class="chapter-num">P4</span><div><h2>雙列對照：兩種情境的做法差在哪？</h2><p class="answer">上下兩列走同樣的步驟，只在關鍵處不同，讓讀者一眼看出差異。</p></div></div>
+      <dl class="kv"><dt>何時用</dt><dd>一般操作 vs 特殊操作（例如一般編輯 vs 分割的 Undo）；新舊做法；兩種模式。</dd><dt>不要用</dt><dd>只比較「前後狀態」沒有流程時，用範本的 HTML 前後對照；比較超過兩列時拆圖。</dd><dt>改寫要點</dt><dd>兩列的步驟數與位置保持一致，差異集中在一兩個方塊；有代價的那一格用 <code>n-warn</code>。</dd></dl>
+      <figure class="figure fig">
+        <div class="figure-kicker"><span class="fig-no">P4</span>這張圖回答：{{情境 A 和情境 B 的做法差在哪？}} <span class="tag fact">已確認</span></div>
+        <div class="svg-scroll" tabindex="0">
+          <svg viewBox="0 0 960 320" role="img" aria-label="{{一句話描述兩列的差異}}">
+            <rect class="region" x="8" y="10" width="944" height="132" rx="14"/>
+            <text class="t-region" x="24" y="32">{{情境 A，例：一般編輯}}</text>
+            <rect class="n" x="24" y="54" width="180" height="68" rx="10"/>
+            <text class="t" x="114" y="84" text-anchor="middle">{{起始狀態}}</text>
+            <text class="t-sub" x="114" y="106" text-anchor="middle">{{保存了什麼}}</text>
+            <rect class="n" x="320" y="54" width="180" height="68" rx="10"/>
+            <text class="t" x="410" y="84" text-anchor="middle">{{之後狀態}}</text>
+            <text class="t-sub" x="410" y="106" text-anchor="middle">{{保存了什麼}}</text>
+            <rect class="n-em" x="620" y="54" width="316" height="68" rx="10"/>
+            <text class="t" x="778" y="84" text-anchor="middle">{{結果 A}}</text>
+            <text class="t-sub" x="778" y="106" text-anchor="middle">{{怎麼做到}}</text>
+            <path class="e" d="M204,88 H316"/>
+            <text class="t-edge" x="260" y="78" text-anchor="middle">{{操作}}</text>
+            <path class="e" d="M500,88 H616"/>
+            <text class="t-edge" x="558" y="78" text-anchor="middle">{{觸發}}</text>
+            <rect class="region" x="8" y="172" width="944" height="132" rx="14"/>
+            <text class="t-region" x="24" y="194">{{情境 B，例：分割}}</text>
+            <rect class="n" x="24" y="216" width="180" height="68" rx="10"/>
+            <text class="t" x="114" y="246" text-anchor="middle">{{起始狀態}}</text>
+            <text class="t-sub" x="114" y="268" text-anchor="middle">{{多保存了什麼}}</text>
+            <rect class="n" x="320" y="216" width="180" height="68" rx="10"/>
+            <text class="t" x="410" y="246" text-anchor="middle">{{之後狀態}}</text>
+            <text class="t-sub" x="410" y="268" text-anchor="middle">{{多保存了什麼}}</text>
+            <rect class="n-warn" x="620" y="216" width="316" height="68" rx="10"/>
+            <text class="t" x="778" y="246" text-anchor="middle">{{結果 B}}</text>
+            <text class="t-sub" x="778" y="268" text-anchor="middle">{{好處與代價}}</text>
+            <path class="e" d="M204,250 H316"/>
+            <text class="t-edge" x="260" y="240" text-anchor="middle">{{操作}}</text>
+            <path class="e" d="M500,250 H616"/>
+            <text class="t-edge" x="558" y="240" text-anchor="middle">{{觸發}}</text>
+          </svg>
+        </div>
+        <div class="fig-legend"><span><i class="k-warn"></i>有代價的做法</span></div>
+        <figcaption><strong>{{上下兩列的差別在哪一格}}</strong>：{{得到什麼結論}}</figcaption>
+      </figure>
+    </section>
+
+    <!-- P5 -->
+    <section class="chapter" id="p5">
+      <div class="chapter-head"><span class="chapter-num">P5</span><div><h2>多來源匯流：很多來源怎麼變成一次只做一件事？</h2><p class="answer">左邊多個來源匯進同一個入口，再依序穿過幾層關卡。</p></div></div>
+      <dl class="kv"><dt>何時用</dt><dd>佇列、序列化、單執行緒設計；說明「為什麼不會同時操作」。</dd><dt>不要用</dt><dd>要說明單一請求的步驟時用 P2；來源之間有優先順序時要在圖上標出來，否則讀者會以為先到先做。</dd><dt>改寫要點</dt><dd>每層上方用 <code>t-region</code> 標「第 N 層：…」；唯一入口用 <code>n-em</code>；最終外部系統放下方；層與層之間只有 66px，箭頭標籤寫 4 個字以內。</dd></dl>
+      <figure class="figure fig">
+        <div class="figure-kicker"><span class="fig-no">P5</span>這張圖回答：{{三種來源的命令，怎麼變成一次只做一件事？}} <span class="tag fact">已確認</span></div>
+        <div class="svg-scroll" tabindex="0">
+          <svg viewBox="0 0 960 340" role="img" aria-label="{{一句話描述匯流與分層}}">
+            <rect class="n" x="24" y="40" width="180" height="60" rx="10"/>
+            <text class="t" x="114" y="76" text-anchor="middle">{{來源 1}}</text>
+            <rect class="n" x="24" y="140" width="180" height="60" rx="10"/>
+            <text class="t" x="114" y="176" text-anchor="middle">{{來源 2}}</text>
+            <rect class="n" x="24" y="240" width="180" height="60" rx="10"/>
+            <text class="t" x="114" y="276" text-anchor="middle">{{來源 3}}</text>
+            <text class="t-region" x="276" y="104">{{第 1 層：佇列}}</text>
+            <rect class="n-em" x="270" y="116" width="180" height="108" rx="10"/>
+            <text class="t" x="360" y="160" text-anchor="middle">{{唯一入口}}</text>
+            <text class="t-sub" x="360" y="184" text-anchor="middle">{{一次放行一個}}</text>
+            <text class="t-region" x="526" y="122">{{第 2 層}}</text>
+            <rect class="n" x="520" y="134" width="170" height="72" rx="10"/>
+            <text class="t" x="605" y="164" text-anchor="middle">{{中間層}}</text>
+            <text class="t-sub" x="605" y="188" text-anchor="middle">{{一句責任}}</text>
+            <text class="t-region" x="766" y="122">{{第 3 層}}</text>
+            <rect class="n" x="760" y="134" width="180" height="72" rx="10"/>
+            <text class="t" x="850" y="164" text-anchor="middle">{{執行層}}</text>
+            <text class="t-sub" x="850" y="188" text-anchor="middle">{{一句責任}}</text>
+            <rect class="n-ext" x="760" y="262" width="180" height="56" rx="10"/>
+            <text class="t" x="850" y="296" text-anchor="middle">{{外部系統}}</text>
+            <path class="e" d="M204,74 L266,136"/>
+            <path class="e" d="M204,170 H266"/>
+            <path class="e" d="M204,266 L266,206"/>
+            <path class="e e-em" d="M450,170 H516"/>
+            <text class="t-edge" x="483" y="160" text-anchor="middle">{{依序}}</text>
+            <path class="e e-em" d="M690,170 H756"/>
+            <text class="t-edge" x="723" y="160" text-anchor="middle">{{方式}}</text>
+            <path class="e e-em" d="M850,206 V258"/>
+          </svg>
+        </div>
+        <div class="fig-legend"><span><i class="k-em"></i>所有命令的唯一入口</span></div>
+        <figcaption><strong>{{看哪一層}}</strong>：{{得到什麼結論}}</figcaption>
+      </figure>
+    </section>
+
+    <!-- P6 -->
+    <section class="chapter" id="p6">
+      <div class="chapter-head"><span class="chapter-num">P6</span><div><h2>雙軌時間軸：同一段時間，兩邊各在做什麼？</h2><p class="answer">兩條平行時間軸，用一條垂直線標出關鍵時刻，看出兩邊在那之後「不同步」。</p></div></div>
+      <dl class="kv"><dt>何時用</dt><dd>逾時不等於取消；非同步回呼晚到；UI 與背景工作的生命週期錯開。</dd><dt>不要用</dt><dd>只有一條時間線時，用範本的 HTML 時間軸；要表示誰持有資源多久時用 P11。</dd><dt>改寫要點</dt><dd>垂直線用 <code>lifeline</code>，標籤放線的上方；條的長度要反映先後，不必按比例；出問題的那段用 <code>n-warn</code>。</dd></dl>
+      <figure class="figure fig">
+        <div class="figure-kicker"><span class="fig-no">P6</span>這張圖回答：{{關鍵時刻之後，兩邊各在做什麼？}} <span class="tag fact">已確認</span></div>
+        <div class="svg-scroll" tabindex="0">
+          <svg viewBox="0 0 960 260" role="img" aria-label="{{一句話描述兩條時間軸的錯開}}">
+            <text class="t" x="24" y="86">{{甲方}}</text>
+            <text class="t" x="24" y="176">{{乙方}}</text>
+            <rect class="n" x="120" y="60" width="380" height="40" rx="8"/>
+            <text class="t-sub" x="310" y="86" text-anchor="middle">{{等待中}}</text>
+            <rect class="n-warn" x="510" y="60" width="430" height="40" rx="8"/>
+            <text class="t-sub" x="725" y="86" text-anchor="middle">{{放棄等待之後的狀態}}</text>
+            <rect class="n" x="120" y="150" width="580" height="40" rx="8"/>
+            <text class="t-sub" x="410" y="176" text-anchor="middle">{{仍在執行的工作}}</text>
+            <rect class="n-em" x="710" y="150" width="230" height="40" rx="8"/>
+            <text class="t-sub" x="825" y="176" text-anchor="middle">{{晚到結果怎麼處理}}</text>
+            <line class="lifeline" x1="505" y1="36" x2="505" y2="214"/>
+            <text class="t-edge" x="505" y="30" text-anchor="middle">{{關鍵時刻，例：等待期限到}}</text>
+            <path class="e" d="M120,236 H936"/>
+            <text class="t-edge" x="528" y="228" text-anchor="middle">時間</text>
+          </svg>
+        </div>
+        <div class="fig-legend"><span><i class="k-warn"></i>{{出問題的狀態}}</span><span><i class="k-em"></i>{{補救機制}}</span></div>
+        <figcaption><strong>{{看關鍵時刻右邊}}</strong>：{{得到什麼結論}}</figcaption>
+      </figure>
+    </section>
+
+    <!-- P7 -->
+    <section class="chapter" id="p7">
+      <div class="chapter-head"><span class="chapter-num">P7</span><div><h2>依序鏈：必須照什麼順序做？</h2><p class="answer">一排編號步驟，最後一格是「順序錯了的後果」。</p></div></div>
+      <dl class="kv"><dt>何時用</dt><dd>關閉順序、初始化順序、遷移步驟、建置流程。</dd><dt>不要用</dt><dd>有分支時用 P3；有失敗後反向收拾時用 P12。</dd><dt>改寫要點</dt><dd>主標前加編號（1. 2. 3.）；最後一格用 <code>n-warn</code> 寫違反順序的後果；步驟超過 5 個時換行成兩排或拆圖。</dd></dl>
+      <figure class="figure fig">
+        <div class="figure-kicker"><span class="fig-no">P7</span>這張圖回答：{{結束時，必須依什麼順序關閉？}} <span class="tag fact">已確認</span></div>
+        <div class="svg-scroll" tabindex="0">
+          <svg viewBox="0 0 960 170" role="img" aria-label="{{一句話描述必要順序}}">
+            <rect class="n" x="24" y="50" width="190" height="72" rx="10"/>
+            <text class="t" x="119" y="80" text-anchor="middle">1. {{第一步}}</text>
+            <text class="t-sub" x="119" y="104" text-anchor="middle">{{為什麼先做}}</text>
+            <rect class="n" x="270" y="50" width="190" height="72" rx="10"/>
+            <text class="t" x="365" y="80" text-anchor="middle">2. {{第二步}}</text>
+            <text class="t-sub" x="365" y="104" text-anchor="middle">{{限制}}</text>
+            <rect class="n" x="516" y="50" width="190" height="72" rx="10"/>
+            <text class="t" x="611" y="80" text-anchor="middle">3. {{第三步}}</text>
+            <text class="t-sub" x="611" y="104" text-anchor="middle">{{程式名稱}}</text>
+            <rect class="n-warn" x="762" y="50" width="174" height="72" rx="10"/>
+            <text class="t" x="849" y="80" text-anchor="middle">{{結果}}</text>
+            <text class="t-sub" x="849" y="104" text-anchor="middle">{{順序錯了會怎樣}}</text>
+            <path class="e e-em" d="M214,86 H266"/>
+            <path class="e e-em" d="M460,86 H512"/>
+            <path class="e" d="M706,86 H758"/>
+          </svg>
+        </div>
+        <figcaption><strong>{{順序錯了的後果}}</strong>：{{由哪個檔案決定這個順序}}</figcaption>
+      </figure>
+    </section>
+
+    <!-- P8 -->
+    <section class="chapter" id="p8">
+      <div class="chapter-head"><span class="chapter-num">P8</span><div><h2>隔離邊界：哪裡有連、哪裡刻意不連？</h2><p class="answer">兩塊之間用「✕＋沒有箭頭的虛線」表示刻意不依賴，下方畫出仍然共用的地方。</p></div></div>
+      <dl class="kv"><dt>何時用</dt><dd>新舊系統並存、模組隔離、測試替身與正式實作的分界。</dd><dt>不要用</dt><dd>沒有共用點時，一句話就說得清楚，不必畫圖。</dd><dt>改寫要點</dt><dd>「沒有關係」永遠不用箭頭；共用的那一塊用 <code>n-warn</code>，因為它是兩邊會互相影響的地方；<code>✕</code> 標籤寫出依據（例如 grep 確認）。</dd></dl>
+      <figure class="figure fig">
+        <div class="figure-kicker"><span class="fig-no">P8</span>這張圖回答：{{新舊兩塊之間，哪裡有連、哪裡沒連？}} <span class="tag fact">已確認</span></div>
+        <div class="svg-scroll" tabindex="0">
+          <svg viewBox="0 0 960 300" role="img" aria-label="{{一句話描述隔離與共用}}">
+            <rect class="n" x="40" y="30" width="300" height="80" rx="10"/>
+            <text class="t" x="190" y="64" text-anchor="middle">{{甲系統}}</text>
+            <text class="t-sub" x="190" y="88" text-anchor="middle">{{包含什麼}}</text>
+            <rect class="n-em" x="620" y="30" width="300" height="80" rx="10"/>
+            <text class="t" x="770" y="64" text-anchor="middle">{{乙系統}}</text>
+            <text class="t-sub" x="770" y="88" text-anchor="middle">{{包含什麼}}</text>
+            <line class="lifeline" x1="340" y1="70" x2="620" y2="70"/>
+            <text class="t-edge" x="480" y="60" text-anchor="middle">✕ {{沒有引用（依據）}}</text>
+            <rect class="n-warn" x="330" y="200" width="300" height="72" rx="10"/>
+            <text class="t" x="480" y="230" text-anchor="middle">{{共用的部分}}</text>
+            <text class="t-sub" x="480" y="254" text-anchor="middle">{{檔案}}</text>
+            <path class="e" d="M190,110 V236 H326"/>
+            <text class="t-edge" x="198" y="176">{{甲怎麼用它}}</text>
+            <path class="e" d="M770,110 V236 H634"/>
+            <text class="t-edge" x="762" y="176" text-anchor="end">{{乙怎麼用它}}</text>
+          </svg>
+        </div>
+        <div class="fig-legend"><span><i class="k-dash"></i>刻意不連</span><span><i class="k-warn"></i>唯一共用、會互相影響的地方</span></div>
+        <figcaption><strong>{{上方沒有依賴，下方是共用的}}</strong>：{{得到什麼結論}}</figcaption>
+      </figure>
+    </section>
+
+    <!-- P9 -->
+    <section class="chapter" id="p9">
+      <div class="chapter-head"><span class="chapter-num">P9</span><div><h2>狀態轉移：有哪些狀態？什麼事件讓它切換？</h2><p class="answer">圓角膠囊是狀態，箭頭上寫觸發事件；卡住或危險的狀態用警示色。</p></div></div>
+      <dl class="kv"><dt>何時用</dt><dd>生命週期（ready／busy／需要恢復／關閉）、連線狀態、工作狀態；說明「為什麼這時候命令會被拒絕」。</dd><dt>不要用</dt><dd>狀態只會單向前進時用 P7；狀態超過 6 個時拆成「正常」與「異常」兩張。</dd><dt>改寫要點</dt><dd>來回切換的兩個狀態用上下兩支平行箭頭（上去右、下回左），標籤分別放在上方與下方；起點用實心小圓點。</dd></dl>
+      <figure class="figure fig">
+        <div class="figure-kicker"><span class="fig-no">P9</span>這張圖回答：{{這個物件有哪些狀態？什麼事件讓它切換？}} <span class="tag fact">已確認</span></div>
+        <div class="svg-scroll" tabindex="0">
+          <svg viewBox="0 0 960 370" role="img" aria-label="{{一句話描述狀態與轉換}}">
+            <circle class="dot" cx="40" cy="190" r="9"/>
+            <rect class="n" x="110" y="160" width="180" height="60" rx="30"/>
+            <text class="t" x="200" y="196" text-anchor="middle">{{閒置}}</text>
+            <rect class="n-em" x="420" y="160" width="180" height="60" rx="30"/>
+            <text class="t" x="510" y="196" text-anchor="middle">{{處理中}}</text>
+            <rect class="n-warn" x="420" y="290" width="180" height="60" rx="30"/>
+            <text class="t" x="510" y="326" text-anchor="middle">{{需要恢復}}</text>
+            <rect class="n-ext" x="740" y="160" width="180" height="60" rx="30"/>
+            <text class="t" x="830" y="196" text-anchor="middle">{{已關閉}}</text>
+            <path class="e" d="M49,190 H106"/>
+            <text class="t-edge" x="78" y="180" text-anchor="middle">{{建立}}</text>
+            <path class="e e-em" d="M290,178 H416"/>
+            <text class="t-edge" x="353" y="168" text-anchor="middle">{{收到命令}}</text>
+            <path class="e" d="M420,204 H294"/>
+            <text class="t-edge" x="357" y="224" text-anchor="middle">{{完成}}</text>
+            <path class="e e-warn" d="M510,220 V286"/>
+            <text class="t-edge" x="518" y="258">{{失敗或逾時}}</text>
+            <path class="e" d="M600,320 H830 V224"/>
+            <text class="t-edge" x="715" y="310" text-anchor="middle">{{明確恢復＝安全關閉}}</text>
+            <path class="e e-dash" d="M200,160 V100 H830 V156"/>
+            <text class="t-edge" x="515" y="92" text-anchor="middle">{{關閉}}</text>
+          </svg>
+        </div>
+        <div class="fig-legend"><span><i class="k-em"></i>{{正常工作狀態}}</span><span><i class="k-warn"></i>{{會擋下命令的狀態}}</span><span><i class="k-ext"></i>{{終點}}</span></div>
+        <figcaption><strong>{{看警示色的狀態}}</strong>：{{進入後哪些命令會被拒絕、怎麼離開}}</figcaption>
+      </figure>
+    </section>
+
+    <!-- P10 -->
+    <section class="chapter" id="p10">
+      <div class="chapter-head"><span class="chapter-num">P10</span><div><h2>資料結構前後：欄位或模型改了什麼？</h2><p class="answer">左右兩張「資料卡」，同一列對齊同一個欄位；移除的標警示色，新增的標提案色。</p></div></div>
+      <dl class="kv"><dt>何時用</dt><dd>型別或模型重構、保存格式升版、API 參數變更。</dd><dt>不要用</dt><dd>欄位超過 6 個時，只畫有變動的欄位並註明「其餘不變」；純改名用表格即可。</dd><dt>改寫要點</dt><dd>不變的欄位左右放在同一高度；移除的欄位在右邊留空位，讀者才看得出「少了」；欄位前加「−」「＋」，不只靠顏色。</dd></dl>
+      <figure class="figure fig">
+        <div class="figure-kicker"><span class="fig-no">P10</span>這張圖回答：{{這個型別改了哪些欄位？}} <span class="tag fact">已確認</span></div>
+        <div class="svg-scroll" tabindex="0">
+          <svg viewBox="0 0 960 330" role="img" aria-label="{{一句話描述欄位變動}}">
+            <text class="t-region" x="60" y="24">{{修改前}}</text>
+            <rect class="n" x="60" y="34" width="320" height="48" rx="10"/>
+            <text class="t" x="220" y="64" text-anchor="middle">{{型別名稱}}</text>
+            <rect class="n" x="60" y="92" width="320" height="44" rx="8"/>
+            <text class="t-sub" x="80" y="119">{{欄位 1：型別}}</text>
+            <rect class="n" x="60" y="146" width="320" height="44" rx="8"/>
+            <text class="t-sub" x="80" y="173">{{欄位 2：型別}}</text>
+            <rect class="n-warn" x="60" y="200" width="320" height="44" rx="8"/>
+            <text class="t-sub" x="80" y="227">− {{移除的欄位}}</text>
+            <text class="t-region" x="580" y="24">{{修改後}}</text>
+            <rect class="n-em" x="580" y="34" width="320" height="48" rx="10"/>
+            <text class="t" x="740" y="64" text-anchor="middle">{{型別名稱}}</text>
+            <rect class="n" x="580" y="92" width="320" height="44" rx="8"/>
+            <text class="t-sub" x="600" y="119">{{欄位 1：型別}}</text>
+            <rect class="n" x="580" y="146" width="320" height="44" rx="8"/>
+            <text class="t-sub" x="600" y="173">{{欄位 2：型別}}</text>
+            <rect class="n-new" x="580" y="254" width="320" height="44" rx="8"/>
+            <text class="t-sub" x="600" y="281">＋ {{新增的欄位}}</text>
+            <path class="e e-em" d="M380,58 H576"/>
+            <text class="t-edge" x="478" y="48" text-anchor="middle">{{哪次修改，例：#票號}}</text>
+            <rect class="region" x="580" y="200" width="320" height="44" rx="8"/>
+            <rect class="region" x="580" y="200" width="320" height="44" rx="8"/>
+            <rect class="region" x="580" y="200" width="320" height="44" rx="8"/>
+            <text class="t-sub" x="740" y="227" text-anchor="middle">（{{移除後這裡是空的}}）</text>
+          </svg>
+        </div>
+        <div class="fig-legend"><span><i class="k-warn"></i>移除</span><span><i class="k-new"></i>新增</span></div>
+        <figcaption><strong>{{看右邊空出來的那一列}}</strong>：{{移除的原因與替代做法}}</figcaption>
+      </figure>
+    </section>
+
+    <!-- P11 -->
+    <section class="chapter" id="p11">
+      <div class="chapter-head"><span class="chapter-num">P11</span><div><h2>資源生命週期：誰建立、誰持有、誰釋放？</h2><p class="answer">每個資源一條時間條，條的頭尾就是建立與釋放；虛線箭頭標出「誰必須先結束」。</p></div></div>
+      <dl class="kv"><dt>何時用</dt><dd>記憶體或控制代碼洩漏、釋放順序錯誤、借出後忘記歸還（例如影格借給畫面顯示）。</dd><dt>不要用</dt><dd>只需要說明順序、不需要「持續多久」時用 P7。</dd><dt>改寫要點</dt><dd>左欄寫資源與持有者；條內寫「建立 → 釋放」的觸發點；借出期間用 <code>n-warn</code>；順序限制用 <code>e-dash</code> 從先結束的條指向後結束的條。</dd></dl>
+      <figure class="figure fig">
+        <div class="figure-kicker"><span class="fig-no">P11</span>這張圖回答：{{這些資源各活多久？誰必須先釋放？}} <span class="tag fact">已確認</span></div>
+        <div class="svg-scroll" tabindex="0">
+          <svg viewBox="0 0 960 290" role="img" aria-label="{{一句話描述資源的存活期間與釋放順序}}">
+            <text class="t" x="24" y="56">{{資源 A}}</text>
+            <text class="t-sub" x="24" y="78">{{誰持有}}</text>
+            <rect class="n-em" x="240" y="40" width="460" height="36" rx="8"/>
+            <text class="t-sub" x="470" y="64" text-anchor="middle">{{建立時機 → 釋放時機}}</text>
+            <text class="t" x="24" y="126">{{資源 C}}</text>
+            <text class="t-sub" x="24" y="148">{{借給誰}}</text>
+            <rect class="n-warn" x="420" y="110" width="200" height="36" rx="8"/>
+            <text class="t-sub" x="520" y="134" text-anchor="middle">{{借出 → 歸還}}</text>
+            <path class="e e-dash" d="M620,128 H700 V80"/>
+            <text class="t-edge" x="712" y="112">{{C 歸還後，A 才能釋放}}</text>
+            <text class="t" x="24" y="196">{{資源 B}}</text>
+            <text class="t-sub" x="24" y="218">{{誰持有}}</text>
+            <rect class="n" x="320" y="180" width="540" height="36" rx="8"/>
+            <text class="t-sub" x="590" y="204" text-anchor="middle">{{建立時機 → 釋放時機}}</text>
+            <path class="e" d="M240,266 H936"/>
+            <text class="t-edge" x="900" y="258" text-anchor="end">時間</text>
+          </svg>
+        </div>
+        <div class="fig-legend"><span><i class="k-em"></i>{{本報告重點資源}}</span><span><i class="k-warn"></i>借出期間</span><span><i class="k-dash"></i>釋放順序限制</span></div>
+        <figcaption><strong>{{看虛線箭頭}}</strong>：{{順序反過來會發生什麼}}</figcaption>
+      </figure>
+    </section>
+
+    <!-- P12 -->
+    <section class="chapter" id="p12">
+      <div class="chapter-head"><span class="chapter-num">P12</span><div><h2>失敗恢復：哪一步失敗、怎麼收拾？</h2><p class="answer">上排是正常步驟，下排是失敗後依反方向收拾的步驟，讀者能對照「每一步做了什麼，就要怎麼撤銷」。</p></div></div>
+      <dl class="kv"><dt>何時用</dt><dd>交易回滾、部分失敗的清理、資源取得到一半失敗。</dd><dt>不要用</dt><dd>失敗後只是重試、沒有收拾動作時用 P3。</dd><dt>改寫要點</dt><dd>下排從失敗那一步的正下方開始往左，依反方向撤銷先前的步驟，每格副標寫它撤銷的是哪一步；可能失敗的步驟用 <code>n-warn</code>；最左邊收拾完的最終狀態用 <code>n-em</code>，告訴讀者「失敗後系統停在哪裡」。</dd></dl>
+      <figure class="figure fig">
+        <div class="figure-kicker"><span class="fig-no">P12</span>這張圖回答：{{第 3 步失敗時，系統怎麼回到安全狀態？}} <span class="tag fact">已確認</span></div>
+        <div class="svg-scroll" tabindex="0">
+          <svg viewBox="0 0 960 300" role="img" aria-label="{{一句話描述失敗後的收拾順序}}">
+            <rect class="n" x="30" y="50" width="190" height="64" rx="10"/>
+            <text class="t" x="125" y="78" text-anchor="middle">1. {{準備}}</text>
+            <text class="t-sub" x="125" y="100" text-anchor="middle">{{取得資源}}</text>
+            <rect class="n" x="270" y="50" width="190" height="64" rx="10"/>
+            <text class="t" x="365" y="78" text-anchor="middle">2. {{套用}}</text>
+            <text class="t-sub" x="365" y="100" text-anchor="middle">{{修改內容}}</text>
+            <rect class="n-warn" x="510" y="50" width="190" height="64" rx="10"/>
+            <text class="t" x="605" y="78" text-anchor="middle">3. {{確認}}</text>
+            <text class="t-sub" x="605" y="100" text-anchor="middle">{{這步可能失敗}}</text>
+            <rect class="n-em" x="750" y="50" width="190" height="64" rx="10"/>
+            <text class="t" x="845" y="78" text-anchor="middle">{{成功結果}}</text>
+            <text class="t-sub" x="845" y="100" text-anchor="middle">{{發布新狀態}}</text>
+            <path class="e e-em" d="M220,82 H266"/>
+            <path class="e e-em" d="M460,82 H506"/>
+            <path class="e e-em" d="M700,82 H746"/>
+            <text class="t-edge" x="723" y="72" text-anchor="middle">成功</text>
+            <rect class="region" x="14" y="160" width="932" height="124" rx="14"/>
+            <text class="t-region" x="30" y="182">{{失敗時依反方向收拾}}</text>
+            <rect class="n-em" x="30" y="200" width="190" height="64" rx="10"/>
+            <text class="t" x="125" y="228" text-anchor="middle">{{回到修改前}}</text>
+            <text class="t-sub" x="125" y="250" text-anchor="middle">{{呼叫者看到失敗}}</text>
+            <rect class="n" x="270" y="200" width="190" height="64" rx="10"/>
+            <text class="t" x="365" y="228" text-anchor="middle">{{釋放資源}}</text>
+            <text class="t-sub" x="365" y="250" text-anchor="middle">{{撤銷步驟 1}}</text>
+            <rect class="n" x="510" y="200" width="190" height="64" rx="10"/>
+            <text class="t" x="605" y="228" text-anchor="middle">{{還原修改}}</text>
+            <text class="t-sub" x="605" y="250" text-anchor="middle">{{撤銷步驟 2}}</text>
+            <path class="e e-warn" d="M605,114 V196"/>
+            <text class="t-edge" x="613" y="150">失敗</text>
+            <path class="e" d="M510,232 H464"/>
+            <path class="e" d="M270,232 H224"/>
+          </svg>
+        </div>
+        <div class="fig-legend"><span><i class="k-warn"></i>可能失敗的步驟</span><span><i class="k-em"></i>{{最終停留的狀態}}</span></div>
+        <figcaption><strong>{{看下排}}</strong>：{{每一步撤銷了什麼、最後停在哪裡}}</figcaption>
+      </figure>
+    </section>
+  </main>
+</div>
+
+</body>
+</html>

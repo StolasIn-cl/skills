@@ -1,0 +1,4 @@
+interface:
+  display_name: "Issue Autopilot"
+  short_description: "每票實作與獨立審閱，核對決策紀錄，彙整重要決策供事後確認"
+  default_prompt: "使用 $issue-autopilot 執行指定 Project 的 Reviewed 票，每票派同模型實作者與 reviewer，最多三輪修正，等待回報不 polling，最後建立 Handled 決策彙整票。"

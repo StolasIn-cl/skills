@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{模組名稱}}</title>
+  <style>
+    :root{
+      --bg:#f7f1e7;--paper:#fffdf8;--paper-2:#fff8ee;--ink:#2c2219;--muted:#6e5b47;--line:#dccbb6;
+      --accent:#136f63;--accent-soft:#e3f1ed;--focus:#c48335;--code-bg:#1f2b29;
+      --fact:#2d6a4f;--fact-soft:#e7f3ea;--measured:#315c8a;--measured-soft:#e8eff7;
+      --infer:#8a6116;--infer-soft:#f8eed8;--proposal:#6a4a8c;--proposal-soft:#efe8f6;
+      --illus:#6e5b47;--illus-soft:#f1e9dc;--warn:#8f4d2d;--warn-soft:#f9eadf;
+      --shadow:0 18px 44px rgba(72,52,30,.10);--shadow-sm:0 10px 28px rgba(72,52,30,.06);--radius:20px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:18px}
+    body{margin:0;color:var(--ink);background:radial-gradient(circle at 85% 4%,rgba(19,111,99,.09),transparent 28rem),var(--bg);font:16.5px/1.8 Inter,"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+    a{color:var(--accent);text-underline-offset:4px}
+    a:focus-visible,summary:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+    .skip{position:absolute;left:12px;top:-60px}.skip:focus{top:12px;z-index:10;background:#fff;padding:6px 10px}
+    code{padding:.12rem .34rem;border-radius:6px;background:#f1e9dc;font:.9em "Cascadia Code",Consolas,monospace;overflow-wrap:anywhere}
+    pre{margin:18px 0;padding:20px 22px;overflow:auto;border:1px solid #3a4a48;border-radius:12px;background:var(--code-bg);color:#eaf5f1;font:.86rem/1.6 "Cascadia Code",Consolas,monospace}
+    pre code{padding:0;background:none;color:inherit;white-space:pre}
+    .sample-tag{display:block;margin-bottom:10px;color:#a9d2c6;font:12px/1.5 Inter,"Microsoft JhengHei",sans-serif;letter-spacing:1px}
+
+    /* 側欄 */
+    .layout{display:grid;grid-template-columns:292px minmax(0,1fr);min-height:100vh}
+    .sidebar{position:sticky;top:0;height:100vh;padding:28px 22px;overflow-y:auto;border-right:1px solid var(--line);background:rgba(255,253,248,.88);backdrop-filter:blur(14px)}
+    .brand{margin-bottom:20px;padding:0 10px 18px;border-bottom:1px solid var(--line)}
+    .eyebrow{color:var(--accent);font-size:.74rem;font-weight:800;letter-spacing:.16em}
+    .brand strong{display:block;margin:.45rem 0 .2rem;font-size:1.08rem;line-height:1.4}
+    nav a{display:flex;gap:10px;align-items:baseline;margin:4px 0;padding:8px 11px;border-radius:10px;color:var(--muted);text-decoration:none;font-size:.88rem;line-height:1.5;transition:.16s ease}
+    nav a:hover,nav a.active{color:var(--accent);background:var(--accent-soft)}
+    nav .num{flex:none;width:1.4rem;color:#9b856d;font:.75rem/1.7 "Cascadia Code",monospace}
+    .controls{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+    .controls button{padding:7px 11px;border:1px solid var(--line);border-radius:9px;color:var(--accent);background:var(--paper);font:inherit;font-size:.8rem;cursor:pointer}
+    .sidebar-meta{padding:13px;border:1px solid var(--line);border-radius:12px;color:var(--muted);background:#fffaf1;font-size:.78rem;line-height:1.7}
+    .content{min-width:0;width:min(1180px,100%);margin:0 auto;padding:42px 48px 90px}
+
+    /* 頁首卡片與摘要 */
+    .hero{position:relative;padding:clamp(28px,5vw,54px);overflow:hidden;border:1px solid var(--line);border-radius:28px;background:var(--paper);box-shadow:var(--shadow)}
+    .hero::after{content:"";position:absolute;z-index:0;right:-80px;bottom:-100px;width:310px;height:310px;border-radius:50%;pointer-events:none;background:linear-gradient(135deg,rgba(19,111,99,.14),rgba(143,77,45,.06))}
+    .hero>*{position:relative;z-index:1}
+    .hero h1{max-width:900px;margin:.55rem 0 1rem;font-size:clamp(1.9rem,3.8vw,3rem);line-height:1.18;letter-spacing:-.03em}
+    .lead{max-width:800px;margin:0;color:var(--muted);font-size:1.05rem}
+    .status-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+    .chip{display:inline-flex;align-items:center;padding:6px 11px;border:1px solid currentColor;border-radius:999px;color:var(--measured);background:var(--measured-soft);font-size:.78rem;font-weight:750;line-height:1.5}
+    .chip.clear{color:var(--fact);background:var(--fact-soft)}
+    .tldr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+    .panel{min-width:0;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--paper-2)}
+    .panel h3{margin:0 0 6px;font-size:1rem}
+    .panel p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.75}
+
+    /* 章節卡片 */
+    .chapter{margin-top:30px;padding:30px 32px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:var(--shadow-sm);scroll-margin-top:16px;overflow-wrap:anywhere}
+    .chapter-head{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;align-items:start;margin-bottom:8px}
+    .chapter-num{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:#fff;background:var(--accent);font:700 .85rem "Cascadia Code",monospace}
+    .chapter h2{margin:2px 0 10px;font-size:1.55rem;line-height:1.35;letter-spacing:-.02em}
+    .answer{margin:0;padding:12px 16px;border-left:4px solid var(--accent);border-radius:0 12px 12px 0;background:var(--accent-soft);font-size:1.02rem;font-weight:650}
+    .chapter h3{margin:28px 0 8px;font-size:1.15rem;line-height:1.45}
+    .chapter p{max-width:900px;margin:12px 0}
+    .chapter li{margin:6px 0}
+
+    /* 證據標籤 */
+    .tag{display:inline-block;padding:0 8px;border:1px solid currentColor;border-radius:999px;font-size:.72rem;font-weight:750;line-height:1.8;vertical-align:1px;white-space:nowrap}
+    .tag.fact{color:var(--fact);background:var(--fact-soft)}
+    .tag.measured{color:var(--measured);background:var(--measured-soft)}
+    .tag.infer{color:var(--infer);background:var(--infer-soft)}
+    .tag.proposal{color:var(--proposal);background:var(--proposal-soft)}
+    .tag.illus{color:var(--illus);background:var(--illus-soft)}
+
+    /* 圖 */
+    .figure{margin:20px 0;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:var(--paper-2)}
+    .figure-kicker{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:14px;color:var(--muted);font-size:.84rem;font-weight:650}
+    .fig-no{color:var(--accent);font-weight:800}
+    .figure figcaption{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:.86rem;line-height:1.75}
+    .figure figcaption strong{color:var(--ink)}
+    .fig-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;color:var(--muted);font-size:.8rem}
+    .fig-legend span{display:inline-flex;align-items:center;gap:6px}
+    .fig-legend i{display:inline-block;width:22px;height:12px;border-radius:3px}
+    .fig-legend .k-em{background:var(--accent-soft);border:2px solid var(--accent)}
+    .fig-legend .k-new{background:var(--proposal-soft);border:2px solid var(--proposal)}
+    .fig-legend .k-ext{background:#f3ece1;border:1.5px dashed #a8977f}
+    .fig-legend .k-warn{background:var(--warn-soft);border:2px solid var(--warn)}
+    .fig-legend .k-band{background:rgba(19,111,99,.10);border:1.5px dashed rgba(19,111,99,.45)}
+    .fig-legend .k-dash{height:0;border-top:2px dashed #8a7a66;border-radius:0}
+    .before-after{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);gap:12px;align-items:stretch}
+    .state{min-width:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+    .state.after{border:2px solid var(--accent);background:#f2f8f5}
+    .state small{display:block;color:var(--muted);font-size:.74rem;letter-spacing:.08em}
+    .state strong{display:block;margin:4px 0;font-size:1.05rem}
+    .state p{margin:4px 0 0;color:var(--muted);font-size:.88rem;line-height:1.7}
+    .change-arrow{display:grid;place-items:center;color:var(--accent);font-size:28px}
+    .bars{display:grid;gap:10px}
+    .bar-row{display:grid;grid-template-columns:120px minmax(0,1fr) 96px;gap:12px;align-items:center;font-size:.88rem}
+    .bar-track{height:22px;border-radius:6px;background:var(--illus-soft)}
+    .bar{display:block;width:var(--v);height:100%;border-radius:6px;background:#9fc3b8}
+    .bar.highlight{background:var(--accent)}
+    .bar-value{font-variant-numeric:tabular-nums;font-weight:650;text-align:right}
+    .timeline{margin:0;padding:0 0 0 26px;list-style:none;border-left:2px solid #cdbba3}
+    .timeline li{position:relative;margin:0 0 16px}
+    .timeline li::before{content:"";position:absolute;left:-33px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+    .timeline time{display:block;color:var(--muted);font-size:.8rem}
+    .timeline strong{display:block}
+    .timeline p{margin:2px 0 0;color:var(--muted);font-size:.88rem}
+
+    /* SVG 圖：所有顏色走 class，不寫 inline 顏色 */
+    .svg-scroll{overflow-x:auto}
+    .svg-scroll svg{display:block;width:100%;min-width:820px;height:auto}
+    .fig text{font-family:Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;fill:var(--ink)}
+    .fig .t{font-size:16px;font-weight:650}
+    .fig .t-sub{font-size:14px;fill:var(--muted)}
+    .fig .t-edge{font-size:14px;fill:#3f3226;paint-order:stroke;stroke:var(--paper-2);stroke-width:5px;stroke-linejoin:round}
+    .fig .t-region{font-size:12px;fill:#7a6232;letter-spacing:1px}
+    .fig .t-band{font-size:13px;font-weight:750;fill:var(--accent);letter-spacing:1px}
+    .fig .n{fill:#fffaf2;stroke:#b9a58a;stroke-width:1.5}
+    .fig .n-em{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.5}
+    .fig .n-new{fill:var(--proposal-soft);stroke:var(--proposal);stroke-width:2}
+    .fig .n-ext{fill:#f3ece1;stroke:#a8977f;stroke-width:1.5;stroke-dasharray:6 4}
+    .fig .n-warn{fill:var(--warn-soft);stroke:var(--warn);stroke-width:2}
+    .fig .region{fill:none;stroke:#b59a68;stroke-width:1.5;stroke-dasharray:8 5}
+    .fig .band{fill:rgba(19,111,99,.08);stroke:rgba(19,111,99,.40);stroke-width:1.5;stroke-dasharray:6 4}
+    .fig .dot{fill:var(--ink)}
+    .fig .lifeline{stroke:#cdbba3;stroke-width:1.5;stroke-dasharray:4 5}
+    .fig .e{fill:none;stroke:#8a7a66;stroke-width:2;marker-end:url(#arrow)}
+    .fig .e-em{stroke:var(--accent);stroke-width:3;marker-end:url(#arrow-em)}
+    .fig .e-dash{stroke-dasharray:7 5}
+    .fig .e-warn{stroke:var(--warn);marker-end:url(#arrow-warn)}
+
+    /* Callout、表格、收合清單 */
+    .callout{margin:18px 0;padding:15px 18px;border-left:4px solid var(--fact);border-radius:0 12px 12px 0;background:var(--fact-soft)}
+    .callout b{display:block;margin-bottom:2px;font-size:.8rem;letter-spacing:.06em}
+    .callout p{margin:0;color:var(--muted);font-size:.9rem}
+    .callout.measured{border-color:var(--measured);background:var(--measured-soft)}
+    .callout.infer{border-color:var(--infer);background:var(--infer-soft)}
+    .callout.proposal{border-color:var(--proposal);background:var(--proposal-soft)}
+    .callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+    .table-scroll{margin:18px 0;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+    table{width:100%;border-collapse:collapse;font-size:.86rem;line-height:1.7}
+    th,td{padding:12px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;min-width:110px}
+    th{color:var(--accent);background:#f6efe5;font-size:.76rem;letter-spacing:.04em}
+    tbody tr:last-child td{border-bottom:0}
+    .items{display:grid;gap:12px;margin:18px 0}
+    details.item{border:1px solid var(--line);border-radius:15px;background:var(--paper);overflow:hidden;scroll-margin-top:16px}
+    details.item[open]{box-shadow:0 10px 24px rgba(72,52,30,.06)}
+    details.item>summary{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 18px;cursor:pointer;list-style:none}
+    details.item>summary::-webkit-details-marker{display:none}
+    .item-num{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;color:#fff;background:var(--accent);font:700 .8rem "Cascadia Code",monospace}
+    details.item.risk .item-num{background:var(--warn)}
+    .item-title strong{display:block;line-height:1.5}
+    .item-title span{display:block;color:var(--muted);font-size:.82rem;line-height:1.6}
+    .badge{padding:4px 10px;border:1px solid currentColor;border-radius:999px;font-size:.72rem;font-weight:750;white-space:nowrap}
+    .badge.decision{color:var(--measured);background:var(--measured-soft)}
+    .badge.risk{color:var(--warn);background:var(--warn-soft)}
+    .item-body{padding:4px 20px 18px 78px;border-top:1px dashed var(--line)}
+    .kv{display:grid;grid-template-columns:92px minmax(0,1fr);gap:6px 14px;margin:14px 0 0}
+    .kv dt{color:var(--accent);font-size:.78rem;font-weight:800;line-height:2}
+    details.item.risk .kv dt{color:var(--warn)}
+    .kv dd{margin:0;color:var(--muted);font-size:.9rem;line-height:1.75}
+    details.more{margin:16px 0;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+    details.more>summary{padding:12px 16px;color:var(--accent);font-size:.9rem;font-weight:700;cursor:pointer}
+    details.more[open]>summary{border-bottom:1px solid var(--line)}
+    .more-body{padding:2px 18px 14px}
+    .footer{margin-top:40px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
+    .footer h2{margin:0 0 8px;color:var(--ink);font-size:1.05rem}
+    .footer ul{padding-left:20px}
+
+    @media (max-width:1180px){
+      .layout{grid-template-columns:minmax(0,1fr)}
+      .sidebar{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--line)}
+      .sidebar-meta{display:none}
+      .sidebar nav{display:flex;gap:5px;overflow-x:auto}
+      .sidebar nav a{flex:none}
+      .content{padding:28px 22px 70px}
+
+    }
+    @media (max-width:720px){
+      .tldr,.before-after{grid-template-columns:1fr}
+      .chapter{padding:22px 16px}
+      .chapter-head{grid-template-columns:1fr;gap:8px}
+      .chapter h2{font-size:1.3rem}
+      .change-arrow{transform:rotate(90deg)}
+      .bar-row{grid-template-columns:84px minmax(0,1fr) 72px;gap:8px;font-size:.82rem}
+      details.item>summary{grid-template-columns:40px minmax(0,1fr);padding:12px 14px}
+      details.item>summary .badge{display:none}
+      .item-body{padding:2px 14px 16px}
+      .kv{grid-template-columns:1fr}
+      .figure{padding:14px}
+      .svg-scroll::after{content:"← 圖可左右滑動 →";display:block;padding-top:6px;color:var(--muted);font-size:12px;text-align:center}
+      pre{padding:16px;font-size:.8rem}
+    }
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+<!-- 全頁共用的箭頭 marker；所有 SVG 圖用 class 引用，不要刪除 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7a66"/></marker>
+  <marker id="arrow-em" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#136f63"/></marker>
+  <marker id="arrow-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8f4d2d"/></marker>
+</defs></svg>
+<a class="skip" href="#main">跳到內容</a>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="eyebrow">{{報告類型：架構／Crash／交接／分析}}</div>
+      <strong>{{主題短名}}</strong>
+    </div>
+    <nav aria-label="報告章節">
+      <a href="#summary"><span class="num">··</span>摘要</a>
+      <!-- 每個編號章節一條連結，文字用簡短版問題 -->
+      <a href="#c1"><span class="num">01</span>{{第一個問題的簡短版}}</a>
+      <a href="#c2"><span class="num">02</span>{{第二個問題的簡短版}}</a>
+      <a href="#sources"><span class="num">§</span>資料來源</a>
+    </nav>
+    <div class="controls"><button type="button" id="expand-all">展開全部</button><button type="button" id="collapse-all">收合全部</button></div>
+    <div class="sidebar-meta">讀者：{{誰會讀}}<br>日期：{{YYYY-MM-DD}}</div>
+  </aside>
+
+  <main id="main" class="content">
+    <header class="hero" id="summary">
+      <div class="eyebrow">{{報告類型}} · {{YYYY-MM-DD}}</div>
+      <h1>{{用一句白話講最重要的結論}}</h1>
+      <p class="lead">{{最多兩句：主題是什麼、在什麼情境下重要}}</p>
+      <div class="status-row">
+        <span class="chip">目前狀態：{{例：修正已實作，待回歸}}</span>
+        <span class="chip">證據：{{例：已實測 2 台機器}}</span>
+      </div>
+      <div class="tldr">
+        <div class="panel"><h3>結論</h3><p>{{讀完全文前最需要知道的一兩件事}}</p></div>
+        <div class="panel"><h3>限制</h3><p>{{會影響判斷的限制或尚未證實的地方；沒有就刪掉這格，並在 .tldr 加 style="grid-template-columns:1fr"}}</p></div>
+      </div>
+    </header>
+
+    <!-- CHAPTER_START：每章複製一份，id 依序 c1、c2…；下方區塊按需要保留，用不到的整段刪除。圖編號用「圖 章-序」。預設 3–5 章 -->
+    <section class="chapter" id="c1">
+      <div class="chapter-head">
+        <span class="chapter-num">01</span>
+        <div>
+          <h2>{{讀者的問題，例：為什麼第二次開啟比較快？}}</h2>
+          <p class="answer">{{一句話直接回答}}</p>
+        </div>
+      </div>
+
+      <!-- BLOCK svg-figure：SVG 圖的外框。依 SKILL.md〈圖〉選圖型，從 assets/diagram-patterns.html 複製對應的 <svg> 與 fig-legend，再換掉題材、物件、標籤與關係 -->
+      <figure class="figure fig">
+        <div class="figure-kicker"><span class="fig-no">圖 1-1</span>這張圖回答：{{讀者的問題}} <span class="tag fact">已確認</span></div>
+        <div class="svg-scroll" tabindex="0">
+          {{從 diagram-patterns.html 複製的 svg}}
+        </div>
+        <div class="fig-legend">{{只列本圖用到的樣式}}</div>
+        <figcaption><strong>{{看哪裡}}</strong>：{{得到什麼結論}}</figcaption>
+      </figure>
+
+      <!-- BLOCK figure-before-after：前後對照 -->
+      <figure class="figure">
+        <div class="figure-kicker"><span class="fig-no">圖 1-2</span>這張圖回答：{{改了之後有什麼不同？}} <span class="tag proposal">提案</span></div>
+        <div class="before-after">
+          <div class="state"><small>修改前</small><strong>{{狀態名稱}}</strong><p>{{具體發生什麼}}</p></div>
+          <div class="change-arrow" aria-hidden="true">→</div>
+          <div class="state after"><small>修改後</small><strong>{{狀態名稱}}</strong><p>{{具體發生什麼}}</p></div>
+        </div>
+        <figcaption>{{差異在哪、為什麼重要}}</figcaption>
+      </figure>
+
+      <!-- BLOCK figure-bars：數值比較；--v 為相對最大值的百分比，數字只用已保存資料 -->
+      <figure class="figure">
+        <div class="figure-kicker"><span class="fig-no">圖 1-3</span>這張圖回答：{{快了多少？}} <span class="tag measured">實測</span></div>
+        <div class="bars">
+          <div class="bar-row"><span>{{選項 A}}</span><span class="bar-track"><span class="bar" style="--v:100%"></span></span><span class="bar-value">{{4.2 秒}}</span></div>
+          <div class="bar-row"><span>{{選項 B}}</span><span class="bar-track"><span class="bar highlight" style="--v:21%"></span></span><span class="bar-value">{{0.9 秒}}</span></div>
+        </div>
+        <figcaption>{{量測條件：機器、版本、次數；資料來源連結}}</figcaption>
+      </figure>
+
+      <!-- BLOCK figure-timeline：時間順序 -->
+      <figure class="figure">
+        <div class="figure-kicker"><span class="fig-no">圖 1-4</span>這張圖回答：{{事情依序怎麼發生？}} <span class="tag fact">已確認</span></div>
+        <ol class="timeline">
+          <li><time>{{時間}}</time><strong>{{事件}}</strong><p>{{說明}}</p></li>
+          <li><time>{{時間}}</time><strong>{{事件}}</strong><p>{{說明}}</p></li>
+        </ol>
+        <figcaption>{{從時間軸看出什麼}}</figcaption>
+      </figure>
+
+      <p>{{短文：補圖沒說到的部分；每段第一句就是重點；專有名詞第一次出現就附白話}}</p>
+
+      <!-- BLOCK callout：fact／measured／infer／proposal／warn 擇一 -->
+      <div class="callout infer"><b>推論</b><p>{{推論內容，以及要怎麼驗證}}</p></div>
+      <div class="callout warn"><b>限制</b><p>{{重大限制或風險；不要放進收合}}</p></div>
+
+      <!-- BLOCK table：只放圖沒有表達的資訊；和圖重複的清單放進 details.more -->
+      <div class="table-scroll" tabindex="0"><table>
+        <thead><tr><th>{{欄位}}</th><th>{{欄位}}</th><th>證據</th></tr></thead>
+        <tbody><tr><td>{{內容}}</td><td>{{內容}}</td><td><span class="tag fact">已確認</span></td></tr></tbody>
+      </table></div>
+
+      <!-- BLOCK items：決策與風險一律用收合清單；摘要列寫一句結論（決策）或症狀（風險）。超過 4 項時，先放一張依情境分組的總表連到各項 id -->
+      <div class="items">
+        <details class="item" id="d1">
+          <summary><span class="item-num">01</span><span class="item-title"><strong>{{決策名稱}}</strong><span>{{一句話：選了什麼}}</span></span><span class="badge decision">決策</span></summary>
+          <div class="item-body"><dl class="kv"><dt>決策</dt><dd>{{選了什麼}}</dd><dt>原因</dt><dd>{{不這樣做會出什麼具體問題}}</dd><dt>代價</dt><dd>{{得到什麼、犧牲什麼}}</dd></dl></div>
+        </details>
+        <details class="item risk" id="r1">
+          <summary><span class="item-num">01</span><span class="item-title"><strong>{{風險名稱}}</strong><span>{{一句話：看得到的症狀}}</span></span><span class="badge risk">風險</span></summary>
+          <div class="item-body"><dl class="kv"><dt>症狀</dt><dd>{{看得到的現象}}</dd><dt>根因</dt><dd>{{為什麼會發生}}</dd><dt>必須維持</dt><dd>{{改動時不能破壞的條件}}</dd></dl></div>
+        </details>
+      </div>
+
+      <!-- BLOCK component-table：讀者需要找檔案時才放；圖已畫出元件，所以列表收進 details.more -->
+      <details class="more"><summary>展開：{{N}} 個元件的一句話責任、檔案與證據</summary><div class="more-body">
+        <div class="table-scroll" tabindex="0"><table>
+          <thead><tr><th>元件</th><th>一句話責任</th><th>檔案</th><th>證據</th></tr></thead>
+          <tbody><tr><td>{{元件白話名稱}}</td><td>{{一句話責任}}</td><td><code>{{檔案路徑}}</code></td><td><span class="tag fact">已確認</span></td></tr></tbody>
+        </table></div>
+      </div></details>
+
+      <!-- BLOCK code：8 行內；標籤寫 現行用法／提案／偽碼 -->
+      <pre tabindex="0"><span class="sample-tag">{{現行用法}}</span><code>{{程式片段}}</code></pre>
+
+      <!-- BLOCK details：完整表、命令、log、檔案清單 -->
+      <details class="more"><summary>展開：{{細節名稱}}</summary><div class="more-body">
+        <p>{{細節內容}}</p>
+      </div></details>
+    </section>
+    <!-- CHAPTER_END -->
+
+    <footer class="footer" id="sources">
+      <h2>資料來源</h2>
+      <ul>
+        <li>範圍：{{分支／commit／版本；納入的目錄或案例}}</li>
+        <li>依據：{{原始碼、log、dump、票；附連結}}</li>
+      </ul>
+      <p>產生日期：{{YYYY-MM-DD}}</p>
+    </footer>
+  </main>
+</div>
+<script>
+  const folds=[...document.querySelectorAll('details.item,details.more')];
+  document.querySelector('#expand-all')?.addEventListener('click',()=>folds.forEach(d=>d.open=true));
+  document.querySelector('#collapse-all')?.addEventListener('click',()=>folds.forEach(d=>d.open=false));
+  if (!folds.length) document.querySelector('.controls')?.remove();
+  // 從總表或連結跳到收合項目時自動展開
+  const openTarget=()=>{const t=location.hash&&document.querySelector(location.hash);if(t&&t.tagName==='DETAILS')t.open=true;};
+  window.addEventListener('hashchange',openTarget);openTarget();
+  const links=[...document.querySelectorAll('nav a')];
+  const targets=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const io=new IntersectionObserver(entries=>{
+    entries.filter(e=>e.isIntersecting).forEach(e=>links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id)));
+  },{rootMargin:'-20% 0px -70% 0px'});
+  targets.forEach(t=>io.observe(t));
+</script>
+</body>
+</html>
