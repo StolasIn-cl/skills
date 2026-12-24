@@ -7,7 +7,7 @@ description: Use when the user wants to draft, publish, update, review, discuss,
 
 **GitHub issue 是唯一來源。** 現在有效的約定寫在正文，過程與證據寫在留言，圖用附件上傳。本機只有上傳前的暫存檔，放系統暫存目錄；票務紀錄不進 repo，也不為它 commit。
 
-票有兩種讀者：RD 讀前半就能判斷做法對不對，agent 讀完就能動手並知道何時算完成。
+票有兩種讀者：RD 讀前半就能判斷做法對不對，agent 讀完就能動手並知道何時算完成。**做法的實作細節與驗收的完整性是票的核心**，時間優先花在這兩段。
 
 ## 開始：確認 repo 與設定
 
@@ -45,7 +45,7 @@ description: Use when the user wants to draft, publish, update, review, discuss,
 2. **定範圍。** 一張票是一個能獨立驗收的成果。拿掉某部分後成果就不完整，那部分留在同一張；能各自交付的才拆開。
 3. **查證做法。** 讀相關程式到能指出要改的檔案與 symbol。查不到的寫成待決定，不猜。
 4. **寫草稿**到暫存目錄，依 `issue-format.md` 自我檢查內容，再執行 `node <skill>/scripts/check-body.cjs body.md` 檢查結構（`<skill>` 是本 skill 的資料夾）。`ERROR` 全部修到 0；`WARN` 修正，或在下一步說明為什麼保留。
-5. **給使用者看**標題、目標 repo、Project、正文與圖檔，確認後發布。使用者已說直接開或直接發布，就不再問。
+5. **給使用者看**標題、目標 repo、Project、正文與圖檔，並附上「改動 → 驗收列」的對應、你最沒把握的實作細節與驗收缺口，確認後發布。使用者已說直接開或直接發布，就不再問。
 6. **發布並讀回**（見下節），加入 Project，狀態設 `Todo`。
 
 ## 寫入與讀回
