@@ -1,6 +1,6 @@
 # skills
 
-我日常使用的 agent skills，適用 Claude Code 與 Codex。
+日常使用的 agent skills，適用 Claude Code 與 Codex。
 
 ## 安裝
 
