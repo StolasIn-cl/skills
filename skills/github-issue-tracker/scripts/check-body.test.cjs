@@ -90,13 +90,21 @@ test('agent block, placeholders, and unclosed details', () => {
   assert.match(errors('- 停下來問：格式要改時\n', ''), /missing "- 停下來問/);
   assert.match(errors('操作 → 結果。', '<一個具體例子>'), /placeholder left/);
   assert.match(errors('</details>', ''), /not closed/);
+  assert.equal(errors('原檔不變', '票末 `<details>` 的指令通過'), '');
 });
 
 test('no figure, no code, and length only warn', () => {
   const bare = check(GOOD.replace('![流程](flow.svg)\n', '').replace(/```js[\s\S]*?```\n/, ''));
   assert.deepEqual(bare.errors, []);
-  assert.equal(bare.warnings.length, 2);
-  assert.match(check(GOOD.replace('操作 → 結果。', '字'.repeat(3100))).warnings.join(), /characters/);
+  assert.equal(bare.warnings.length, 3);
+  assert.match(bare.warnings.join(), /neither a figure nor code/);
+  assert.match(check(GOOD.replace('操作 → 結果。', '字'.repeat(4100))).warnings.join(), /characters/);
+});
+
+test('one figure for an ordering problem warns, two do not', () => {
+  const ordering = GOOD.replace('先寫暫存檔再取代。', '這兩步的順序不能對調。');
+  assert.match(check(ordering).warnings.join(), /one figure/);
+  assert.deepEqual(check(ordering.replace('操作 → 結果。', '![時間軸](problem.svg)')).warnings, []);
 });
 
 test('the skeleton in issue-format.md has the structure this script expects', () => {
