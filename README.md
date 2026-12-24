@@ -54,7 +54,7 @@ node install.mjs --update
 改 `skills/` 內的檔案會直接生效。測試：
 
 ```
-node --test tests/install.test.mjs skills/github-issue-tracker/scripts/set-status.test.cjs skills/github-issue-tracker/scripts/read-back.test.cjs skills/github-issue-tracker/scripts/check-body.test.cjs
+node --test tests/install.test.mjs skills/github-issue-tracker/scripts/set-status.test.cjs skills/github-issue-tracker/scripts/read-back.test.cjs skills/github-issue-tracker/scripts/check-body.test.cjs skills/github-issue-tracker/scripts/update-body.test.cjs
 ```
 
 ## 第三方內容

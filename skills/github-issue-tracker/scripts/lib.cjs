@@ -1,5 +1,5 @@
 'use strict';
-// Shared by set-status.cjs and read-back.cjs: gh calls, issue/Project parsing, repo and config lookup.
+// Shared by the scripts in this folder: gh calls, issue/Project parsing, repo and config lookup.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -17,11 +17,11 @@ class Exit extends Error {
 }
 
 // ISSUE_TRACKER_GH points at gh when it is not on PATH; a .js/.cjs path runs under node (tests).
-function gh(step, args, input) {
+function gh(step, args, input, cwd) {
   const bin = process.env.ISSUE_TRACKER_GH || 'gh';
   const [command, prefix] = /\.c?js$/i.test(bin) ? [process.execPath, [bin]] : [bin, []];
   const result = spawnSync(command, [...prefix, ...args], {
-    input, encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024,
+    input, cwd, encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024,
   });
   if (result.error) throw new Exit(1, `${step} failed: cannot run gh (${result.error.message})`);
   if (result.status !== 0) throw new Exit(1, `${step} failed: ${(result.stderr || result.stdout).trim()}`);

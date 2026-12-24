@@ -57,6 +57,13 @@ console.log(JSON.stringify({ title: 'T', state: 'OPEN', url: 'https://github.com
   assert.equal(run('https://github.com/octo/demo/issues/1', '--body-file', draft).status, 0);
   assert.equal(run('2', '--body-file', draft).status, 1);
   assert.equal(run('9', '--body-file', draft).status, 1);
+  const base = path.join(root, 'base.md');
+  assert.equal(run('1', '--save', base).status, 0);
+  assert.equal(fs.readFileSync(base, 'utf8'), 'hello');
+  assert.equal(run('1', '--body-file', base).status, 0);
+  assert.equal(run('2', '--save', base).status, 2, 'never overwrites a file');
+  assert.equal(fs.readFileSync(base, 'utf8'), 'hello');
+  assert.equal(run('1', '--save', path.join(root, 'new.md'), '--body-file', draft).status, 2);
   assert.equal(run('1').status, 2);
   assert.equal(run('1', '--body-file', path.join(root, 'none.md')).status, 2);
 });

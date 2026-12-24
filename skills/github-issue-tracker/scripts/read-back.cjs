@@ -2,11 +2,12 @@
 'use strict';
 // Reads an issue body back from GitHub and compares it with the draft that was sent.
 // Local image references in the draft must have become attachment URLs; everything else must match.
-// Exit: 0 match; 1 gh error or mismatch; 2 usage error.
+// With --save it only stores the current body in a new file, as the base to compare with before writing.
+// Exit: 0 match or saved; 1 gh error or mismatch; 2 usage error.
 const fs = require('node:fs');
 const { Exit, ghJson, parseIssue, parseOptions, checkRepoConflict, currentRepo, runMain } = require('./lib.cjs');
 
-const USAGE = 'usage: node read-back.cjs <issue number or URL> --body-file <draft.md> [--repo <owner/name>]';
+const USAGE = 'usage: node read-back.cjs <issue number or URL> (--body-file <draft.md> | --save <new.md>) [--repo <owner/name>]';
 const IMAGE = /(!\[[^\]\n]*\]\()([^)\s]+)((?:\s+"[^"\n]*")?\))/g;
 const isRemote = target => /^https?:\/\//i.test(target);
 const ATTACHMENT = String.raw`https://github\.com/[^\s)]*user-attachments/[^\s)]+`;
@@ -22,6 +23,14 @@ function fenced(list) {
     if (fence && mark && mark[1][0] === fence[0] && mark[1].length >= fence.length && !mark[2].trim()) { fence = null; return true; }
     return fence !== null;
   });
+}
+
+// The distinct local image files a body refers to.
+function localImages(text) {
+  const list = lines(text);
+  const code = fenced(list);
+  const found = list.flatMap((line, i) => code[i] ? [] : [...line.matchAll(IMAGE)].map(m => m[2]));
+  return [...new Set(found.filter(target => !isRemote(target)))];
 }
 
 function sameLine(draft, remote, inCode) {
@@ -54,12 +63,14 @@ function compare(draftText, remoteText) {
 }
 
 function main(argv) {
-  const { positional, options } = parseOptions(argv, ['body-file', 'repo'], USAGE);
-  if (positional.length !== 1 || !options['body-file']) throw new Exit(2, USAGE);
+  const { positional, options } = parseOptions(argv, ['body-file', 'save', 'repo'], USAGE);
+  if (positional.length !== 1 || !options['body-file'] === !options.save) throw new Exit(2, USAGE);
   const issue = parseIssue(positional[0], USAGE);
   checkRepoConflict(issue.repo, options.repo, USAGE);
+  const saveTo = options.save;
+  if (saveTo && fs.existsSync(saveTo)) throw new Exit(2, `${saveTo} already exists; choose a new name`);
   let draft;
-  try {
+  if (!saveTo) try {
     draft = fs.readFileSync(options['body-file'], 'utf8');
   } catch (error) {
     throw new Exit(2, `cannot read ${options['body-file']}: ${error.message}`);
@@ -67,10 +78,18 @@ function main(argv) {
   const repo = issue.repo ?? options.repo ?? currentRepo();
   const data = ghJson('read the issue back', ['issue', 'view', String(issue.number), '-R', repo, '--json', 'title,body,state,url']);
   const head = `${data.url} [${data.state}] ${data.title}`;
+  if (saveTo) {
+    try {
+      fs.writeFileSync(saveTo, data.body, { flag: 'wx' });
+    } catch (error) {
+      throw new Exit(2, `cannot write ${saveTo}: ${error.message}`);
+    }
+    return { code: 0, out: `${head}\nsaved to ${saveTo}` };
+  }
   const problems = compare(draft, data.body);
   if (problems.length) return { code: 1, note: `${head}\nread-back mismatch:\n${problems.join('\n')}` };
   return { code: 0, out: `${head}\nbody matches the draft` };
 }
 
-module.exports = { compare };
+module.exports = { compare, lines, localImages };
 if (require.main === module) runMain(main);
